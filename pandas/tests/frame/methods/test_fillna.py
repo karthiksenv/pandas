@@ -519,6 +519,21 @@ class TestFillNA:
         expected = df.fillna(df.max().to_dict())
         tm.assert_frame_equal(result, expected)
 
+    @pytest.mark.parametrize("axis", [0, 1])
+    @pytest.mark.parametrize("label", ["a", "absent"])
+    def test_fillna_series_duplicate_labels(self, axis, label):
+        # GH#36608
+        df = pd.DataFrame({"a": [1.0, np.nan]})
+        values = pd.Series([0.0, 2.0], index=[label, label])
+        expected = pd.DataFrame({"a": [1.0, 0.0]}) if label == "a" else df.copy()
+        if axis == 1:
+            df, expected = df.T, expected.T
+
+        warning = UserWarning if label == "a" else None
+        with tm.assert_produces_warning(warning, match="duplicate labels"):
+            result = df.fillna(values, axis=axis)
+        tm.assert_frame_equal(result, expected)
+
     def test_fillna_dict_series_axis_1(self):
         df = pd.DataFrame(
             {

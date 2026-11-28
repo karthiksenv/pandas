@@ -7334,6 +7334,12 @@ class NDFrame(PandasObject, indexing.IndexingMixin):
         Series/DataFrame
             Object with missing values filled.
 
+        Warns
+        -----
+        UserWarning
+            When filling a DataFrame with a Series whose duplicate index labels
+            match a label on the frame, the fill values are applied in Series order.
+
         See Also
         --------
         ffill : Fill values by propagating the last valid observation to next valid.
@@ -7476,6 +7482,15 @@ class NDFrame(PandasObject, indexing.IndexingMixin):
                     self._update_inplace(result)
                     result = self
             else:
+                if isinstance(value, ABCSeries) and not value.index.is_unique:
+                    duplicates = value.index[value.index.duplicated()]
+                    if any(label in result for label in duplicates):
+                        warnings.warn(
+                            "The fill Series contains duplicate labels that match the "
+                            "DataFrame. Fill values are applied in Series order.",
+                            UserWarning,
+                            stacklevel=find_stack_level(),
+                        )
                 for k, v in value.items():
                     if k not in result:
                         continue
