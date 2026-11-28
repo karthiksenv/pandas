@@ -2339,12 +2339,8 @@ class MultiIndex(Index):
 
         See Also
         --------
+        Index.to_flat_index : Return the original index for a single-level Index.
         MultiIndex.from_tuples : Convert flat index back to MultiIndex.
-
-        Notes
-        -----
-        This method will simply return the caller if called by anything other
-        than a MultiIndex.
 
         Examples
         --------

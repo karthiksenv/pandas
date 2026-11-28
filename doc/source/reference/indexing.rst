@@ -108,6 +108,7 @@ Conversion
    Index.ravel
    Index.to_list
    Index.to_series
+   Index.to_flat_index
    Index.to_frame
    Index.to_numpy
    Index.view

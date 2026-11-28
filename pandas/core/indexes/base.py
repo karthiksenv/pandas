@@ -1744,19 +1744,25 @@ class Index(IndexOpsMixin, PandasObject):
 
     def to_flat_index(self) -> Self:
         """
-        Identity method.
+        Return the index itself.
 
-        This is implemented for compatibility with subclass implementations
-        when chaining.
+        Use this method when working with an index that may be a
+        :class:`MultiIndex` and you need a flat index.
 
         Returns
         -------
         pd.Index
-            Caller.
+            The original index.
 
         See Also
         --------
-        MultiIndex.to_flat_index : Subclass implementation.
+        MultiIndex.to_flat_index : Convert a MultiIndex to an Index of tuples.
+
+        Examples
+        --------
+        >>> idx = pd.Index([1, 2, 3])
+        >>> idx.to_flat_index() is idx
+        True
         """
         return self
 
