@@ -474,6 +474,18 @@ class TestSeriesRank:
         pd.Series([np.nan] * 32).astype(object).rank(ascending=True)
         pd.Series([np.nan] * 32).astype(object).rank(ascending=False)
 
+    def test_rank_object_comparison_raises(self, monkeypatch):
+        # GH 71768
+        class Item(int):
+            def __ne__(self, other):
+                raise RuntimeError("comparison failed")
+
+        ser = pd.Series([Item(1), Item(2)], dtype=object)
+        # NumPy 2.6+ can call __ne__ in lexsort. Exercise the tie check in rank.
+        monkeypatch.setattr(np, "lexsort", lambda keys: np.array([0, 1], dtype=np.intp))
+        with pytest.raises(RuntimeError, match="comparison failed"):
+            ser.rank()
+
     def test_rank_modify_inplace(self):
         # GH 18521
         # Check rank does not mutate series
